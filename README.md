@@ -24,19 +24,32 @@ The playground at [live.lean-lang.org](https://live.lean-lang.org) is the offici
 
 If three sequences satisfy $a_n \le b_n \le c_n$ for every $n$, and $a_n \to L$ and $c_n \to L$, then $b_n \to L$.
 
-**A. From scratch** (`Demo/SandwichFromScratch.lean`)
-- Defines `N` (natural numbers as `zero` / `succ`), `N.add` and `N.Le` by hand.
-- States only the two order laws the proof needs, as a `NumberSystem` class, so the theorem holds in *any* system satisfying them.
-- Defines `Converges a L` with the usual ε–T definition.
-- Proves `sandwich` in 9 tactic steps, each with a plain-English comment.
-- `#print axioms sandwich` reports: **does not depend on any axioms**.
+Both files are laid out like a mathematics text: **definitions → propositions → lemmas → theorem**, with only the final result stated as a `theorem`.
+
+> **What Lean's kernel actually distinguishes.** `inductive`, `def` and `class` create *definitions*: data and meanings that the kernel can unfold and compute with. Everything that is proved is a *theorem* object, and proofs are irrelevant to the kernel once checked. "Proposition", "lemma" and "theorem" are **not** different kernel objects: Mathlib's `lemma` is a synonym for `theorem`, and we define `proposition` the same way. The word tells the *reader* how much weight a result carries.
+
+**A. From scratch** (`Demo/SandwichFromScratch.lean`, no imports)
+
+| Part | What it contains |
+|---|---|
+| 0. Vocabulary | `proposition` and `lemma` defined by hand as synonyms for `theorem` (there is no Mathlib to provide them) |
+| 1. Definitions | `N` (natural numbers as `zero` / `succ`), `N.add`, `N.Le`; a `NumberSystem` class whose two order laws are *assumed*, not proved; `Converges a L`, the ε–T definition |
+| 2. Propositions | `N.le_trans`, `N.zero_le`, `N.succ_le_succ`: general facts about our order |
+| 3. Lemmas | `N.le_add_right`, `N.le_add_left`: `T₁ + T₂` comes after both `T₁` and `T₂` |
+| 4. Theorem | `sandwich`, proved in 9 tactic steps with plain-English comments |
+
+`#print axioms sandwich` reports: **does not depend on any axioms**. Because the order laws are assumptions, the theorem holds in *any* number system that satisfies them.
 
 **B. With Mathlib** (`Demo/SandwichMathlib.lean`)
-- States the theorem for `ℕ → ℝ` using Mathlib's `Tendsto … atTop (𝓝 L)`.
-- Proof: `tendsto_of_tendsto_of_tendsto_of_le_of_le ha hc hab hbc`.
-- Example: (−1)ⁿ/(n+1) → 0, squeezed between ±1/(n+1).
-- `#print axioms sandwich_real` reports Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound`.
-- Try it: replace the proof with `by exact?` and Lean searches Mathlib and finds the lemma on its own.
+
+| Part | What it contains |
+|---|---|
+| 1. Definitions | `lowerSeq n = −1/(n+1)`, `wiggleSeq n = (−1)ⁿ/(n+1)`, `upperSeq n = 1/(n+1)` |
+| 2. Proposition | `sandwich_real`: the squeeze theorem for `ℕ → ℝ`, proved in **one line** with Mathlib's `tendsto_of_tendsto_of_tendsto_of_le_of_le` |
+| 3. Lemmas | `upper_tendsto`, `lower_tendsto`, `lower_le_wiggle`, `wiggle_le_upper` |
+| 4. Theorem | `wiggle_tendsto_zero`: (−1)ⁿ/(n+1) → 0 |
+
+`#print axioms wiggle_tendsto_zero` reports Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound`. Try it: replace the proof of `sandwich_real` with `by exact?` and Lean searches Mathlib and finds the lemma on its own.
 
 **Why two versions?** A proof is evidence *relative to its axioms*. Version A needs none; version B inherits the classical axioms that Mathlib's real numbers are built on. `#print axioms` shows you exactly which.
 
@@ -51,14 +64,14 @@ lake exe cache get   # download prebuilt Mathlib (saves a long build)
 lake build
 ```
 
-The toolchain is pinned to Lean `v4.36.0` with the matching Mathlib release (`lean-toolchain`, `lakefile.toml`). Every push is checked by GitHub Actions.
+The toolchain is pinned to Lean `v4.36.0` with the matching Mathlib release (`lean-toolchain`, `lakefile.toml`). Every push is checked by GitHub Actions, with warnings treated as errors.
 
 ## Repository layout
 
 ```
 Demo/
   SandwichFromScratch.lean   # A: no imports, zero axioms
-  SandwichMathlib.lean       # B: Mathlib, one-line proof
+  SandwichMathlib.lean       # B: Mathlib, one-line squeeze + an application
 assets/                      # QR codes for the playground links
 lakefile.toml                # Lake project (Lean's build tool)
 lean-toolchain               # pinned Lean version
