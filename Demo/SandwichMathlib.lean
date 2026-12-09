@@ -23,6 +23,10 @@ Mathlib already provides `lemma`. We add `proposition` the same way.
 macro mods:declModifiers "proposition " id:declId sig:declSig val:declVal : command =>
   `($mods:declModifiers theorem $id:declId $sig:declSig $val:declVal)
 
+-- In Lean's module system, declarations are private to the file unless made
+-- public. We make everything public so names print plainly (and could be imported).
+@[expose] public section
+
 open Filter Topology
 
 /-! # 1. Definitions -/
@@ -77,6 +81,8 @@ lemma wiggle_le_upper (n : ℕ) : wiggleSeq n ≤ upperSeq n := by
 /-- (−1)ⁿ/(n+1) → 0: it is squeezed between −1/(n+1) and 1/(n+1). -/
 theorem wiggle_tendsto_zero : Tendsto wiggleSeq atTop (𝓝 0) :=
   sandwich_real lowerSeq wiggleSeq upperSeq 0 lower_le_wiggle wiggle_le_upper lower_tendsto upper_tendsto
+
+end
 
 -- Which axioms did the final result use?
 -- (Expect Lean's three standard ones, inherited from Mathlib's real numbers.)
