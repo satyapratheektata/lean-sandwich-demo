@@ -28,13 +28,13 @@ open Filter Topology
 /-! # 1. Definitions -/
 
 /-- The lower sequence: −1/(n+1). -/
-noncomputable def lower (n : ℕ) : ℝ := -(1 / (n + 1))
+noncomputable def lowerSeq (n : ℕ) : ℝ := -(1 / (n + 1))
 
 /-- The sequence we care about: (−1)ⁿ/(n+1), which flips sign every step. -/
-noncomputable def wiggle (n : ℕ) : ℝ := (-1) ^ n / (n + 1)
+noncomputable def wiggleSeq (n : ℕ) : ℝ := (-1) ^ n / (n + 1)
 
 /-- The upper sequence: 1/(n+1). -/
-noncomputable def upper (n : ℕ) : ℝ := 1 / (n + 1)
+noncomputable def upperSeq (n : ℕ) : ℝ := 1 / (n + 1)
 
 /-! # 2. Proposition: the Sandwich Theorem for real sequences
 
@@ -51,30 +51,32 @@ proposition sandwich_real (a b c : ℕ → ℝ) (L : ℝ)
 /-! # 3. Lemmas -/
 
 /-- The upper sequence tends to 0 (a standard Mathlib fact). -/
-lemma upper_tendsto : Tendsto upper atTop (𝓝 0) :=
+lemma upper_tendsto : Tendsto upperSeq atTop (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat
 
 /-- The lower sequence is the negative of the upper one, so it tends to −0 = 0. -/
-lemma lower_tendsto : Tendsto lower atTop (𝓝 0) := by
-  simpa [lower, upper] using upper_tendsto.neg
+lemma lower_tendsto : Tendsto lowerSeq atTop (𝓝 0) := by
+  have h := upper_tendsto.neg   -- −upperSeq → −0
+  rw [neg_zero] at h            -- −0 = 0
+  exact h                       -- and −upperSeq is lowerSeq, by definition
 
-/-- lower ≤ wiggle, for every n. -/
-lemma lower_le_wiggle (n : ℕ) : lower n ≤ wiggle n := by
+/-- lowerSeq ≤ wiggleSeq, for every n. -/
+lemma lower_le_wiggle (n : ℕ) : lowerSeq n ≤ wiggleSeq n := by
   have hpos : (0 : ℝ) < n + 1 := by positivity
-  rw [lower, wiggle, neg_div', div_le_div_iff_of_pos_right hpos]
+  rw [lowerSeq, wiggleSeq, neg_div', div_le_div_iff_of_pos_right hpos]
   rcases neg_one_pow_eq_or ℝ n with h | h <;> norm_num [h]
 
-/-- wiggle ≤ upper, for every n. -/
-lemma wiggle_le_upper (n : ℕ) : wiggle n ≤ upper n := by
+/-- wiggleSeq ≤ upperSeq, for every n. -/
+lemma wiggle_le_upper (n : ℕ) : wiggleSeq n ≤ upperSeq n := by
   have hpos : (0 : ℝ) < n + 1 := by positivity
-  rw [wiggle, upper, div_le_div_iff_of_pos_right hpos]
+  rw [wiggleSeq, upperSeq, div_le_div_iff_of_pos_right hpos]
   rcases neg_one_pow_eq_or ℝ n with h | h <;> norm_num [h]
 
 /-! # 4. Theorem -/
 
 /-- (−1)ⁿ/(n+1) → 0: it is squeezed between −1/(n+1) and 1/(n+1). -/
-theorem wiggle_tendsto_zero : Tendsto wiggle atTop (𝓝 0) :=
-  sandwich_real lower wiggle upper 0 lower_le_wiggle wiggle_le_upper lower_tendsto upper_tendsto
+theorem wiggle_tendsto_zero : Tendsto wiggleSeq atTop (𝓝 0) :=
+  sandwich_real lowerSeq wiggleSeq upperSeq 0 lower_le_wiggle wiggle_le_upper lower_tendsto upper_tendsto
 
 -- Which axioms did the final result use?
 -- (Expect Lean's three standard ones, inherited from Mathlib's real numbers.)
