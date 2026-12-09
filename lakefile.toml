@@ -1,0 +1,14 @@
+name = "lean-sandwich-demo"
+version = "1.0.0"
+defaultTargets = ["Demo"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Each file is built as its own module. The two demos are deliberately
+# independent: `SandwichFromScratch` imports nothing at all.
+[[lean_lib]]
+name = "Demo"
+globs = ["Demo.+"]
