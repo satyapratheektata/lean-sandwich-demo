@@ -5,27 +5,75 @@ No `import`, no Mathlib, no real numbers.
 We define everything we use ourselves, and lay the file out the way a
 mathematics text is laid out:
 
-  0. Vocabulary      what the kernel distinguishes, and what it doesn't
+  0. Glossary        every keyword, symbol and tactic used below
   1. Definitions     natural numbers, order, a "number system", convergence
   2. Propositions    general facts about our order on the natural numbers
   3. Lemmas          the two small facts the final proof leans on
   4. Theorem         the Sandwich Theorem itself
 -/
 
-/-! ## 0. Vocabulary: what Lean's kernel actually distinguishes
+/-! ## 0. Glossary (a *pratipadārtham*: the meaning of every word used)
 
-The kernel stores two different kinds of object here:
-* **definitions** (`inductive`, `def`, `class`): data and meanings. The kernel can
+Nothing is imported, so every word below is either part of Lean itself or
+defined in this file.
+
+**What Lean's kernel distinguishes**
+* **Definitions** (`inductive`, `def`, `class`): data and meanings. The kernel can
   unfold them, and they can be computed with.
-* **theorems**: proofs. By proof irrelevance the kernel never needs to look inside
-  them again; only *that* the statement is proved matters.
+* **Theorems**: proofs. By proof irrelevance the kernel never looks inside a proof
+  again; only *that* the statement is proved matters.
+* "Proposition", "lemma" and "theorem" are **not** different to the kernel. All three
+  produce the same kind of object (a theorem); the word tells the *reader* how much
+  weight a result carries. Mathlib provides `lemma` as a synonym for `theorem`; we
+  import nothing, so we define `proposition` and `lemma` ourselves, just below.
+  (Check: `#print N.le_trans` reports `theorem N.le_trans`.)
 
-"Proposition", "lemma" and "theorem" are **not** different to the kernel. All
-three produce exactly the same kind of object (a theorem); the word only tells
-the human reader how much weight a result carries. Mathlib provides `lemma` as
-a synonym for `theorem`. We import nothing, so we define `proposition` and
-`lemma` ourselves, as plain synonyms. (Check: `#print N.le_trans` reports
-`theorem N.le_trans`.) -/
+**File structure**
+* `/-! … -/`, `/-- … -/`, `-- …` — section text, documentation attached to the next
+  declaration, and a comment. None of them affect the mathematics.
+* `macro … => …` — teach Lean a new word by rewriting it into existing syntax.
+  `declModifiers`, `declId`, `declSig`, `declVal` are the parts of a declaration
+  (its modifiers and docstring, its name, its statement, its proof).
+* `namespace N` … `end N` — names declared inside get the prefix `N.`
+  (so `add` is really `N.add`).
+* `open NumberSystem` — use the short names `lt`, `le`, `zero`, … instead of
+  `NumberSystem.lt`, `NumberSystem.le`, `NumberSystem.zero`, …
+* `#print axioms X` — ask Lean which axioms the proof of `X` ultimately relies on.
+
+**Kinds of declaration**
+* `inductive T where | c₁ : … | c₂ : …` — define a new type whose values are built
+  only by the listed constructors `c₁`, `c₂`, …
+* `def f : A → B | pattern => value …` — define a function case by case
+  (pattern matching), here by recursion.
+* `class C (α : Type) where field : …` — a **structure on a type**: a list of operations
+  and laws. The laws are **assumptions** (hypotheses), not things we prove.
+* `proposition`, `lemma`, `theorem` — proved statements (see above).
+
+**Types and symbols**
+* `Type` — the type of types (`N`, or any number system `α`).
+* `Prop` — the type of statements (things that can be proved or refuted).
+* `x : T` — "x has type T". `(h : P)` — a hypothesis named `h` saying `P`.
+  `{x : T}` — an argument that Lean fills in by itself.
+  `[NumberSystem α]` — "α comes with a `NumberSystem` structure", found automatically.
+* `A → B` — functions from A to B; between statements, "if A then B".
+  `a : N → α` is a sequence a(0), a(1), …, and `a n` is its n-th term.
+* `∀ x, P x` — for every x.  `∃ x, P x` — there exists x.  `∧` — and.
+* `α`, `ε`, `T₁`, `h₁`, `hab` — ordinary names; Lean allows Greek letters and subscripts.
+
+**Proof steps (tactics)**
+* `:= by …` — the proof follows, built from tactics.
+* `induction h with | case => …` — prove a statement for every value (or every proof of
+  `Le`) by handling each constructor; `ih` names the induction hypothesis.
+* `exact e` — the term `e` proves the goal exactly.
+* `_` — "Lean, work this part out yourself."
+* `intro x hx` — to prove "for every x, if … then …", take an arbitrary `x` and its hypothesis `hx`.
+* `obtain ⟨T, hT⟩ := h` — `h` says "there exists T with …": name that T and its property `hT`.
+* `refine ⟨T, ?_⟩` — prove "∃ T, …" by choosing this `T`, leaving the rest (`?_`) as the next goal.
+* `have h : P := e` — record the intermediate fact `P`, proved by `e`, under the name `h`.
+* `h.1`, `h.2` — the left and right halves of an `∧`.
+* `constructor` — split a goal `P ∧ Q` into two goals, `P` and `Q`.
+* `·` — begin the proof of one of those goals.
+-/
 
 /-- `proposition` is a synonym for `theorem`. -/
 macro mods:declModifiers "proposition " id:declId sig:declSig val:declVal : command =>
@@ -79,7 +127,7 @@ open NumberSystem
 
 /-! ### 1c. What "the sequence `a` converges to `L`" means
 
-For every tolerance ε > 0 there is a time N after which
+For every tolerance ε > 0 there is a time T after which
 every term a(n) lies strictly between L − ε and L + ε. -/
 
 def Converges {α : Type} [NumberSystem α] (a : N → α) (L : α) : Prop :=

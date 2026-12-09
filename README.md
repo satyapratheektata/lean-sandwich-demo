@@ -7,7 +7,7 @@
 One theorem, proved twice in [Lean 4](https://lean-lang.org):
 
 1. **From scratch**, with no imports at all. We build our own natural numbers, our own order, and our own definition of convergence, and then prove the theorem with **zero axioms**.
-2. **With [Mathlib](https://github.com/leanprover-community/mathlib4)**, where the same theorem for real sequences is **one line**, because Mathlib has already proved it.
+2. **With [Mathlib](https://github.com/leanprover-community/mathlib4)**: the same general theorem for real sequences, built on Mathlib's real numbers and limits. Mathlib already knows it too, so it also has a one-line proof.
 
 These are the live-demo files for the talk *Lean: from claims to checked truth*.
 
@@ -16,7 +16,7 @@ These are the live-demo files for the talk *Lean: from claims to checked truth*.
 | Demo | Open live | Scan |
 |---|---|---|
 | **A. From scratch** (no imports, no axioms) | [▶ Open in the Lean playground](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fsatyapratheektata%2Flean-sandwich-demo%2Fmain%2FDemo%2FSandwichFromScratch.lean) | <img src="assets/qr-from-scratch.svg" width="140" alt="QR code: demo A in the Lean playground"> |
-| **B. With Mathlib** (real numbers, one-line proof) | [▶ Open in the Lean playground](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fsatyapratheektata%2Flean-sandwich-demo%2Fmain%2FDemo%2FSandwichMathlib.lean) | <img src="assets/qr-mathlib.svg" width="140" alt="QR code: demo B in the Lean playground"> |
+| **B. With Mathlib** (real numbers) | [▶ Open in the Lean playground](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fsatyapratheektata%2Flean-sandwich-demo%2Fmain%2FDemo%2FSandwichMathlib.lean) | <img src="assets/qr-mathlib.svg" width="140" alt="QR code: demo B in the Lean playground"> |
 
 The playground at [live.lean-lang.org](https://live.lean-lang.org) is the official one, run by the Lean community. Click any line of a proof and the panel on the right shows the goal at that point. Mathlib takes a few seconds to load the first time.
 
@@ -32,7 +32,7 @@ Both files are laid out like a mathematics text: **definitions → propositions 
 
 | Part | What it contains |
 |---|---|
-| 0. Vocabulary | `proposition` and `lemma` defined by hand as synonyms for `theorem` (there is no Mathlib to provide them) |
+| 0. Glossary | Every keyword, symbol and tactic used in the file, explained in plain English; `proposition` and `lemma` defined by hand as synonyms for `theorem` (there is no Mathlib to provide them) |
 | 1. Definitions | `N` (natural numbers as `zero` / `succ`), `N.add`, `N.Le`; a `NumberSystem` class whose two order laws are *assumed*, not proved; `Converges a L`, the ε–T definition |
 | 2. Propositions | `N.le_trans`, `N.zero_le`, `N.succ_le_succ`: general facts about our order |
 | 3. Lemmas | `N.le_add_right`, `N.le_add_left`: `T₁ + T₂` comes after both `T₁` and `T₂` |
@@ -40,16 +40,18 @@ Both files are laid out like a mathematics text: **definitions → propositions 
 
 `#print axioms sandwich` reports: **does not depend on any axioms**. Because the order laws are assumptions, the theorem holds in *any* number system that satisfies them.
 
-**B. With Mathlib** (`Demo/SandwichMathlib.lean`)
+**B. With Mathlib** (`Demo/SandwichMathlib.lean`): the same general theorem, over the real numbers
 
 | Part | What it contains |
 |---|---|
-| 1. Definitions | `lowerSeq n = −1/(n+1)`, `wiggleSeq n = (−1)ⁿ/(n+1)`, `upperSeq n = 1/(n+1)` |
-| 2. Proposition | `sandwich_real`: the squeeze theorem for `ℕ → ℝ`, proved in **one line** with Mathlib's `tendsto_of_tendsto_of_tendsto_of_le_of_le` |
-| 3. Lemmas | `upper_tendsto`, `lower_tendsto`, `lower_le_wiggle`, `wiggle_le_upper` |
-| 4. Theorem | `wiggle_tendsto_zero`: (−1)ⁿ/(n+1) → 0 |
+| 0. Glossary | Every keyword, symbol, Mathlib fact and tactic used in the file, explained in plain English |
+| 1. Definition | `ConvergesTo a L`, defined as Mathlib's `Tendsto a atTop (𝓝 L)` |
+| 2. Proposition | `convergesTo_iff`: Mathlib's definition is exactly the ε–T definition (∀ ε > 0, ∃ T, ∀ n ≥ T, \|a n − L\| < ε) |
+| 3. Lemmas | `eventually_above` (eventually L − ε < b n) and `eventually_below` (eventually b n < L + ε) |
+| 4. Theorem | `sandwich`: if a n ≤ b n ≤ c n for all n, a → L and c → L, then b → L |
+| Remark | Stated with `Tendsto`, the same theorem has a **one-line** proof via Mathlib's `tendsto_of_tendsto_of_tendsto_of_le_of_le` (as an `example`, so it adds no new named result) |
 
-`#print axioms wiggle_tendsto_zero` reports Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound`. Try it: replace the proof of `sandwich_real` with `by exact?` and Lean searches Mathlib and finds the lemma on its own.
+`#print axioms sandwich` reports Lean's three standard axioms: `propext`, `Classical.choice`, `Quot.sound`. Try it: in the Remark, replace the proof with `by exact?` and Lean searches Mathlib and finds the lemma on its own.
 
 **Why two versions?** A proof is evidence *relative to its axioms*. Version A needs none; version B inherits the classical axioms that Mathlib's real numbers are built on. `#print axioms` shows you exactly which.
 
@@ -71,7 +73,7 @@ The toolchain is pinned to Lean `v4.36.0` with the matching Mathlib release (`le
 ```
 Demo/
   SandwichFromScratch.lean   # A: no imports, zero axioms
-  SandwichMathlib.lean       # B: Mathlib, one-line squeeze + an application
+  SandwichMathlib.lean       # B: Mathlib, real sequences
 assets/                      # QR codes for the playground links
 lakefile.toml                # Lake project (Lean's build tool)
 lean-toolchain               # pinned Lean version
